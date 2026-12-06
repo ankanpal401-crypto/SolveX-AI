@@ -1,0 +1,117 @@
+.voice-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(4, 7, 20, 0.78);
+    backdrop-filter: blur(12px);
+}
+
+.voice-panel {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    padding: 45px 30px;
+    border: 1px solid rgba(130, 140, 255, 0.25);
+    border-radius: 24px;
+    background: #111528;
+    color: #fff;
+    text-align: center;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+}
+
+.voice-close {
+    position: absolute;
+    top: 15px;
+    right: 18px;
+    border: none;
+    background: transparent;
+    color: #aab0c7;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.voice-orb {
+    width: 100px;
+    height: 100px;
+    margin: 0 auto 25px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    color: white;
+    background: linear-gradient(135deg, #6558ff, #00b9e8);
+    box-shadow: 0 0 45px rgba(91, 100, 255, 0.45);
+}
+
+.voice-panel h2 {
+    margin: 0 0 10px;
+    font-size: 27px;
+}
+
+.voice-description {
+    color: #a9b0c9;
+    font-size: 14px;
+}
+
+.voice-status {
+    margin: 25px 0;
+    color: #8f9cff;
+    font-size: 14px;
+}
+
+.voice-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #6558ff, #3289ff);
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.voice-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.voice-button.end {
+    background: #dc4358;
+}
+
+.voice-note {
+    margin-top: 20px;
+    color: #858da9;
+    font-size: 12px;
+}
+
+.voice-error {
+    color: #ff7c89;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.voice-spin {
+    animation: voiceSpin 1s linear infinite;
+}
+
+@keyframes voiceSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 480px) {
+    .voice-panel {
+        padding: 40px 22px;
+    }
+}
