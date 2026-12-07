@@ -15,20 +15,29 @@ def create_app():
     app.config.from_object(Config)
 
     CORS(
-    app,
-    resources={
-        r"/api/*": {
-            "origins": [
-                "http://localhost:5173",
-                "http://localhost:5174",
-                "http://localhost:5175",
-                "YOUR_DEPLOYED_FRONTEND_URL"
-            ],
-            "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-            "allow_headers": ["Content-Type", "Authorization"]
+        app,
+        resources={
+            r"/api/*": {
+                "origins": [
+                    "http://localhost:5173",
+                    "http://localhost:5174",
+                    "http://localhost:5175",
+                    "https://solvex-ai-frontend.onrender.com"
+                ],
+                "methods": [
+                    "GET",
+                    "POST",
+                    "PUT",
+                    "DELETE",
+                    "OPTIONS"
+                ],
+                "allow_headers": [
+                    "Content-Type",
+                    "Authorization"
+                ]
+            }
         }
-    }
-)
+    )
 
     app.register_blueprint(chat_bp, url_prefix="/api")
     app.register_blueprint(auth_bp, url_prefix="/api")
@@ -60,7 +69,7 @@ app = create_app()
 
 if __name__ == "__main__":
     app.run(
-        host="127.0.0.1",
+        host="0.0.0.0",
         port=5000,
         debug=True
     )
