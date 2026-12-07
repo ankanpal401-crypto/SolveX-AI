@@ -1,0 +1,31 @@
+{
+    "expo": {
+        "name": "SolveX AI",
+        "slug": "solvex-ai",
+        "version": "1.0.0",
+        "orientation": "portrait",
+        "icon": "./assets/icon.png",
+        "userInterfaceStyle": "dark",
+        "android": {
+            "package": "com.solvexai.mobile",
+            "adaptiveIcon": {
+                "backgroundColor": "#E6F4FE",
+                "foregroundImage": "./assets/android-icon-foreground.png",
+                "backgroundImage": "./assets/android-icon-background.png",
+                "monochromeImage": "./assets/android-icon-monochrome.png"
+            }
+        },
+        "ios": {
+            "supportsTablet": true
+        },
+        "web": {
+            "favicon": "./assets/favicon.png"
+        },
+        "extra": {
+            "eas": {
+                "projectId": "7c30c47e-9a4d-47c8-9909-cda70798f2f4"
+            }
+        },
+        "owner": "solvexais-team"
+    }
+}

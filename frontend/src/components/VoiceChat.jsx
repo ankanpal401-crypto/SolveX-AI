@@ -1,16 +1,18 @@
 
 import { useState, useRef, useEffect } from "react";
+
 import {
   Mic,
-  MicOff,
   PhoneOff,
   LoaderCircle,
   Volume2,
 } from "lucide-react";
+
 import { useAuth } from "../context/AuthContext";
 import "./VoiceChat.css";
 
-const API_URL = "http://127.0.0.1:5000/api";
+// Live SolveX AI backend URL
+const API_URL = "https://solvex-ai-back.onrender.com/api";
 
 export default function VoiceChat({ onClose }) {
   const { token } = useAuth();
@@ -99,10 +101,12 @@ export default function VoiceChat({ onClose }) {
 
       const response = await fetch(`${API_URL}/chat`, {
         method: "POST",
+
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
+
         body: JSON.stringify({
           message: message,
         }),
@@ -199,8 +203,10 @@ export default function VoiceChat({ onClose }) {
       <div className="voice-panel">
 
         <button
+          type="button"
           className="voice-close"
           onClick={closeVoice}
+          aria-label="Close voice chat"
         >
           ×
         </button>
@@ -257,6 +263,7 @@ export default function VoiceChat({ onClose }) {
         status === "thinking" ||
         status === "speaking" ? (
           <button
+            type="button"
             className="voice-button end"
             onClick={stopVoice}
           >
@@ -265,6 +272,7 @@ export default function VoiceChat({ onClose }) {
           </button>
         ) : (
           <button
+            type="button"
             className="voice-button"
             onClick={startVoice}
           >

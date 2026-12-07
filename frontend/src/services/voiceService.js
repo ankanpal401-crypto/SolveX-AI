@@ -1,4 +1,4 @@
-const API_URL = "http://127.0.0.1:5000/api";
+const API_URL = "";
 
 export async function createVoiceSession(token) {
     const response = await fetch(`${API_URL}/voice/session`, {

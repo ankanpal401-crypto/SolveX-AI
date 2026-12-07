@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+
 import {
   BrainCircuit,
   Mail,
@@ -15,11 +16,13 @@ import {
   Rocket,
   LoaderCircle,
 } from "lucide-react";
+
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
 import "./Login.css";
 
-const API_URL = "http://127.0.0.1:5000/api";
+// Live SolveX AI backend URL
+const API_URL = "https://solvex-ai-back.onrender.com/api/";
 
 function Login() {
   const navigate = useNavigate();
@@ -47,6 +50,7 @@ function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     setError("");
     setSuccess("");
 
@@ -65,33 +69,46 @@ function Login() {
 
       if (response.data.success) {
         login(response.data.user, response.data.token);
+
         setSuccess("Login successful!");
 
         setTimeout(() => {
           navigate("/chat", { replace: true });
         }, 500);
       } else {
-        setError(response.data.message || "Unable to sign in.");
+        setError(
+          response.data.message || "Unable to sign in."
+        );
       }
+
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Login failed. Please check your details and try again."
-      );
-    } finally {
+  console.error("LOGIN ERROR:", err);
+  console.error("SERVER RESPONSE:", err.response?.data);
+  console.error("STATUS CODE:", err.response?.status);
+
+  setError(
+    err.response?.data?.message ||
+    err.message ||
+    "Unable to connect to the server."
+  );
+} 
+    finally {
       setLoading(false);
     }
   };
 
   return (
     <div className="solvex-login-page">
+
       <div className="login-grid-background" />
       <div className="login-glow login-glow-purple" />
       <div className="login-glow login-glow-blue" />
 
       {/* Header */}
       <header className="solvex-login-header">
+
         <Link to="/login" className="solvex-brand">
+
           <span className="solvex-brand-icon">
             <BrainCircuit size={29} />
           </span>
@@ -99,14 +116,17 @@ function Login() {
           <span className="solvex-brand-name">
             SolveX <strong>AI</strong>
           </span>
+
         </Link>
 
         <div className="solvex-header-action">
           <span>New to SolveX AI?</span>
+
           <Link to="/register" className="create-account-link">
             Create Account <ArrowRight size={16} />
           </Link>
         </div>
+
       </header>
 
       {/* Main content */}
@@ -114,12 +134,14 @@ function Login() {
 
         {/* Left: AI introduction */}
         <section className="login-hero-section">
+
           <div className="hero-status">
             <span className="status-dot" />
             YOUR PERSONAL AI ASSISTANT
           </div>
 
           <div className="ai-visual">
+
             <div className="ai-orbit ai-orbit-one" />
             <div className="ai-orbit ai-orbit-two" />
             <div className="ai-orbit ai-orbit-three" />
@@ -145,9 +167,11 @@ function Login() {
             <div className="floating-ai-icon floating-icon-three">
               <Zap size={22} />
             </div>
+
           </div>
 
           <div className="login-hero-copy">
+
             <span className="hero-small-title">
               THINK BEYOND LIMITS
             </span>
@@ -161,13 +185,16 @@ function Login() {
               Think smarter. Solve faster. Experience a better way
               to learn, code, and solve problems with AI.
             </p>
+
           </div>
 
           <div className="login-feature-list">
+
             <div className="login-feature">
               <span className="feature-icon purple-feature">
                 <Zap size={21} />
               </span>
+
               <div>
                 <strong>AI Assistance</strong>
                 <span>Smart answers, made simple</span>
@@ -178,6 +205,7 @@ function Login() {
               <span className="feature-icon blue-feature">
                 <Code2 size={21} />
               </span>
+
               <div>
                 <strong>Code & Learn</strong>
                 <span>Understand problems easily</span>
@@ -188,33 +216,41 @@ function Login() {
               <span className="feature-icon cyan-feature">
                 <Rocket size={21} />
               </span>
+
               <div>
                 <strong>Work Smarter</strong>
                 <span>Make every idea count</span>
               </div>
             </div>
+
           </div>
 
           <div className="login-hero-footer">
             <span className="footer-heart">♥</span>
             Built with care by Ankan Pal
           </div>
+
         </section>
 
         {/* Right: Login form */}
         <section className="login-form-section">
+
           <div className="login-glass-card">
 
             <div className="login-card-brand">
+
               <span className="login-card-brand-icon">
                 <BrainCircuit size={31} />
               </span>
+
               <span>
                 SolveX <strong>AI</strong>
               </span>
+
             </div>
 
             <div className="login-card-heading">
+
               <span className="login-welcome-label">
                 <Sparkles size={14} />
                 WELCOME BACK
@@ -225,16 +261,23 @@ function Login() {
               <p>
                 Sign in to continue your AI journey.
               </p>
+
             </div>
 
-            <form onSubmit={handleSubmit} className="solvex-login-form">
+            <form
+              onSubmit={handleSubmit}
+              className="solvex-login-form"
+            >
 
+              {/* Email */}
               <div className="solvex-login-field">
+
                 <label htmlFor="login-email">
                   Email address
                 </label>
 
                 <div className="solvex-login-input">
+
                   <Mail size={19} />
 
                   <input
@@ -247,15 +290,20 @@ function Login() {
                     autoComplete="email"
                     required
                   />
+
                 </div>
+
               </div>
 
+              {/* Password */}
               <div className="solvex-login-field">
+
                 <label htmlFor="login-password">
                   Password
                 </label>
 
                 <div className="solvex-login-input">
+
                   <Lock size={19} />
 
                   <input
@@ -272,9 +320,13 @@ function Login() {
                   <button
                     type="button"
                     className="solvex-password-toggle"
-                    onClick={() => setShowPassword((value) => !value)}
+                    onClick={() =>
+                      setShowPassword((value) => !value)
+                    }
                     aria-label={
-                      showPassword ? "Hide password" : "Show password"
+                      showPassword
+                        ? "Hide password"
+                        : "Show password"
                     }
                   >
                     {showPassword ? (
@@ -283,15 +335,19 @@ function Login() {
                       <Eye size={19} />
                     )}
                   </button>
+
                 </div>
+
               </div>
 
+              {/* Error message */}
               {error && (
                 <div className="solvex-login-message login-error">
                   {error}
                 </div>
               )}
 
+              {/* Success message */}
               {success && (
                 <div className="solvex-login-message login-success">
                   <CheckCircle2 size={17} />
@@ -299,14 +355,19 @@ function Login() {
                 </div>
               )}
 
+              {/* Submit */}
               <button
                 type="submit"
                 className="solvex-login-submit"
                 disabled={loading}
               >
+
                 {loading ? (
                   <>
-                    <LoaderCircle className="login-spinner" size={20} />
+                    <LoaderCircle
+                      className="login-spinner"
+                      size={20}
+                    />
                     Signing in...
                   </>
                 ) : (
@@ -315,7 +376,9 @@ function Login() {
                     <ArrowRight size={20} />
                   </>
                 )}
+
               </button>
+
             </form>
 
             <div className="login-card-divider">
@@ -326,6 +389,7 @@ function Login() {
 
             <div className="login-create-account">
               <span>Don't have an account?</span>
+
               <Link to="/register">
                 Create Account <ArrowRight size={15} />
               </Link>
@@ -335,13 +399,17 @@ function Login() {
               <Lock size={14} />
               Your account information is protected.
             </div>
+
           </div>
 
           <p className="login-below-card">
-            SolveX AI · Think smarter, solve better.
+            SolveX AI · Created By Ankan Pal.
           </p>
+
         </section>
+
       </main>
+
     </div>
   );
 }

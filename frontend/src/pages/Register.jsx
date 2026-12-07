@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+
 import {
   BrainCircuit,
   User,
@@ -13,12 +14,15 @@ import {
   CheckCircle2,
   ShieldCheck,
   Zap,
+  LoaderCircle,
 } from "lucide-react";
+
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
 import "./Register.css";
 
-const API_URL = "http://127.0.0.1:5000/api";
+// Live SolveX AI backend URL
+const API_URL = "https://solvex-ai-back.onrender.com/api";
 
 function Register() {
   const navigate = useNavigate();
@@ -38,10 +42,12 @@ function Register() {
   const [success, setSuccess] = useState("");
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
 
     setError("");
     setSuccess("");
@@ -55,11 +61,32 @@ function Register() {
 
     const { name, email, password, confirmPassword } = formData;
 
-    if (!name.trim() || !email.trim() || !password || !confirmPassword) {
+    // Required field validation
+    if (
+      !name.trim() ||
+      !email.trim() ||
+      !password ||
+      !confirmPassword
+    ) {
       setError("Please fill in all fields.");
       return;
     }
 
+    // Name validation
+    if (name.trim().length < 2) {
+      setError("Please enter a valid name.");
+      return;
+    }
+
+    // Email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(email.trim())) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    // Password validation
     if (password.length < 8) {
       setError("Password must contain at least 8 characters.");
       return;
@@ -70,6 +97,7 @@ function Register() {
       return;
     }
 
+    // Confirm password validation
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
       return;
@@ -78,27 +106,69 @@ function Register() {
     try {
       setLoading(true);
 
-      const response = await axios.post(`${API_URL}/register`, {
-        name: name.trim(),
-        email: email.trim(),
-        password,
-      });
-
-      if (response.data.success) {
-        login(response.data.user, response.data.token);
-        setSuccess("Account created successfully!");
-
-        setTimeout(() => {
-          navigate("/chat", { replace: true });
-        }, 700);
-      } else {
-        setError(response.data.message || "Registration failed.");
-      }
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Registration failed. Please try again."
+      // Correct registration endpoint
+      const response = await axios.post(
+        `${API_URL}/register`,
+        {
+          name: name.trim(),
+          email: email.trim().toLowerCase(),
+          password: password,
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+          timeout: 30000,
+        }
       );
+
+      console.log("REGISTRATION RESPONSE:", response.data);
+
+      if (response.data?.success) {
+        // Save authentication information if returned
+        if (response.data.user && response.data.token) {
+          login(response.data.user, response.data.token);
+
+          setSuccess("Account created successfully!");
+
+          setTimeout(() => {
+            navigate("/chat", { replace: true });
+          }, 700);
+        } else {
+          // Registration succeeded, but backend did not return
+          // both user and token. Send the user to login.
+          setSuccess("Account created successfully! Please sign in.");
+
+          setTimeout(() => {
+            navigate("/login", { replace: true });
+          }, 1200);
+        }
+      } else {
+        setError(
+          response.data?.message ||
+          "Registration failed. Please try again."
+        );
+      }
+
+    } catch (err) {
+      console.error("REGISTRATION ERROR:", err);
+      console.error("STATUS CODE:", err.response?.status);
+      console.error("SERVER RESPONSE:", err.response?.data);
+
+      if (err.code === "ECONNABORTED") {
+        setError("Server is taking too long to respond. Please try again.");
+      } else if (!err.response) {
+        setError(
+          "Cannot connect to SolveX AI server. Please try again later."
+        );
+      } else {
+        setError(
+          err.response?.data?.message ||
+          err.response?.data?.error ||
+          "Registration failed. Please try again."
+        );
+      }
+
     } finally {
       setLoading(false);
     }
@@ -123,6 +193,7 @@ function Register() {
       <header className="register-header">
 
         <Link to="/login" className="register-logo">
+
           <div className="register-logo-icon">
             <BrainCircuit size={25} />
           </div>
@@ -130,10 +201,12 @@ function Register() {
           <span>
             SolveX <strong>AI</strong>
           </span>
+
         </Link>
 
         <div className="register-header-right">
           <span>Already have an account?</span>
+
           <Link to="/login" className="register-signin-link">
             Sign in <ArrowRight size={15} />
           </Link>
@@ -204,9 +277,11 @@ function Register() {
           <div className="register-orbit">
             <div className="orbit-ring orbit-ring-one"></div>
             <div className="orbit-ring orbit-ring-two"></div>
+
             <div className="orbit-center">
               <BrainCircuit size={48} />
             </div>
+
             <span className="orbit-dot orbit-dot-one"></span>
             <span className="orbit-dot orbit-dot-two"></span>
             <span className="orbit-dot orbit-dot-three"></span>
@@ -243,19 +318,36 @@ function Register() {
             className="register-google-button"
             onClick={handleGoogleSignIn}
           >
+
             <svg
               width="19"
               height="19"
               viewBox="0 0 48 48"
               aria-hidden="true"
             >
-              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.75 7.18l7.73 6C44.42 37.9 46.98 31.75 46.98 24.55z"/>
-              <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19z"/>
-              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.91 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+              <path
+                fill="#EA4335"
+                d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+              />
+
+              <path
+                fill="#4285F4"
+                d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.75 7.18l7.73 6C44.42 37.9 46.98 31.75 46.98 24.55z"
+              />
+
+              <path
+                fill="#FBBC05"
+                d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19z"
+              />
+
+              <path
+                fill="#34A853"
+                d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.91 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+              />
             </svg>
 
             <span>Continue with Google</span>
+
           </button>
 
           <div className="register-divider">
@@ -265,12 +357,20 @@ function Register() {
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="register-form">
+          <form
+            onSubmit={handleSubmit}
+            className="register-form"
+          >
 
+            {/* Full name */}
             <div className="register-field">
-              <label htmlFor="register-name">Full name</label>
+
+              <label htmlFor="register-name">
+                Full name
+              </label>
 
               <div className="register-input-wrapper">
+
                 <User size={18} />
 
                 <input
@@ -284,13 +384,20 @@ function Register() {
                   maxLength={60}
                   required
                 />
+
               </div>
+
             </div>
 
+            {/* Email */}
             <div className="register-field">
-              <label htmlFor="register-email">Email address</label>
+
+              <label htmlFor="register-email">
+                Email address
+              </label>
 
               <div className="register-input-wrapper">
+
                 <Mail size={18} />
 
                 <input
@@ -303,13 +410,20 @@ function Register() {
                   autoComplete="email"
                   required
                 />
+
               </div>
+
             </div>
 
+            {/* Password */}
             <div className="register-field">
-              <label htmlFor="register-password">Password</label>
+
+              <label htmlFor="register-password">
+                Password
+              </label>
 
               <div className="register-input-wrapper">
+
                 <Lock size={18} />
 
                 <input
@@ -326,20 +440,31 @@ function Register() {
                 <button
                   type="button"
                   className="register-eye-button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowPassword((value) => !value)}
+                  aria-label={
+                    showPassword ? "Hide password" : "Show password"
+                  }
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {showPassword ? (
+                    <EyeOff size={18} />
+                  ) : (
+                    <Eye size={18} />
+                  )}
                 </button>
+
               </div>
+
             </div>
 
+            {/* Confirm password */}
             <div className="register-field">
+
               <label htmlFor="register-confirm-password">
                 Confirm password
               </label>
 
               <div className="register-input-wrapper">
+
                 <Lock size={18} />
 
                 <input
@@ -357,10 +482,12 @@ function Register() {
                   type="button"
                   className="register-eye-button"
                   onClick={() =>
-                    setShowConfirmPassword(!showConfirmPassword)
+                    setShowConfirmPassword((value) => !value)
                   }
                   aria-label={
-                    showConfirmPassword ? "Hide password" : "Show password"
+                    showConfirmPassword
+                      ? "Hide password"
+                      : "Show password"
                   }
                 >
                   {showConfirmPassword ? (
@@ -369,15 +496,19 @@ function Register() {
                     <Eye size={18} />
                   )}
                 </button>
+
               </div>
+
             </div>
 
+            {/* Error */}
             {error && (
               <div className="register-message register-error">
                 {error}
               </div>
             )}
 
+            {/* Success */}
             {success && (
               <div className="register-message register-success">
                 <CheckCircle2 size={17} />
@@ -385,19 +516,25 @@ function Register() {
               </div>
             )}
 
+            {/* Submit */}
             <button
               type="submit"
               className="register-submit-button"
               disabled={loading}
             >
+
               {loading ? (
-                "Creating account..."
+                <>
+                  <LoaderCircle size={19} className="login-spinner" />
+                  Creating account...
+                </>
               ) : (
                 <>
                   Create Account
                   <ArrowRight size={18} />
                 </>
               )}
+
             </button>
 
           </form>
@@ -418,7 +555,7 @@ function Register() {
 
       <footer className="register-footer">
         <span>© 2026 SolveX AI</span>
-        <span>Designed for smarter thinking.</span>
+        <span>Created By Ankan Pal.</span>
       </footer>
 
     </div>

@@ -40,7 +40,8 @@ import {
 import VoiceChat from "./components/VoiceChat";
 import "./App.css";
 
-const API_URL = "http://127.0.0.1:5000/api/chat";
+// LIVE RENDER BACKEND API
+const API_URL = "https://solvex-ai-back.onrender.com/api/chat";
 
 const suggestions = [
   {
@@ -78,14 +79,10 @@ function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [copiedId, setCopiedId] = useState(null);
 
-  // Voice chat
   const [showVoiceChat, setShowVoiceChat] = useState(false);
-
-  // Attachment menu
   const [showAttachmentMenu, setShowAttachmentMenu] = useState(false);
   const [attachments, setAttachments] = useState([]);
 
-  // References
   const textareaRef = useRef(null);
   const bottomRef = useRef(null);
 
@@ -93,7 +90,6 @@ function App() {
   const cameraInputRef = useRef(null);
   const documentInputRef = useRef(null);
 
-  // Scroll to latest message
   useEffect(() => {
     bottomRef.current?.scrollIntoView({
       behavior: "smooth",
@@ -101,7 +97,6 @@ function App() {
     });
   }, [messages, isLoading]);
 
-  // Clean up image previews
   useEffect(() => {
     return () => {
       attachments.forEach((item) => {
@@ -112,7 +107,7 @@ function App() {
     };
   }, [attachments]);
 
-  // Send text message to Gemini
+  // SEND MESSAGE TO LIVE BACKEND
   const sendMessage = async (customMessage) => {
     const userText = (customMessage ?? message).trim();
 
@@ -183,7 +178,7 @@ function App() {
     }
   };
 
-  // Select attachments
+  // SELECT ATTACHMENTS
   const handleAttachmentChange = (event) => {
     const files = Array.from(event.target.files || []);
 
@@ -233,7 +228,7 @@ function App() {
     setShowAttachmentMenu(false);
   };
 
-  // Remove attachment
+  // REMOVE ATTACHMENT
   const removeAttachment = (id) => {
     setAttachments((previous) => {
       const selected = previous.find((item) => item.id === id);
@@ -246,7 +241,7 @@ function App() {
     });
   };
 
-  // Enter key to send message
+  // ENTER KEY TO SEND MESSAGE
   const handleKeyDown = (event) => {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
@@ -254,7 +249,7 @@ function App() {
     }
   };
 
-  // Textarea auto height
+  // TEXTAREA AUTO HEIGHT
   const handleTextareaChange = (event) => {
     setMessage(event.target.value);
 
@@ -263,7 +258,7 @@ function App() {
       Math.min(event.target.scrollHeight, 180) + "px";
   };
 
-  // Start new chat
+  // START NEW CHAT
   const startNewChat = () => {
     if (isLoading) return;
 
@@ -272,7 +267,7 @@ function App() {
     setActiveMode("General");
   };
 
-  // Copy AI response
+  // COPY AI RESPONSE
   const copyResponse = async (text, id) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -288,7 +283,7 @@ function App() {
     }
   };
 
-  // Select suggestion
+  // SELECT SUGGESTION
   const selectSuggestion = (item) => {
     setActiveMode(item.mode);
     setMessage(item.prompt);
@@ -299,13 +294,10 @@ function App() {
     <div className={`app ${darkMode ? "dark" : "light"}`}>
 
       {/* SIDEBAR */}
-
       <aside className={`sidebar ${sidebarOpen ? "" : "collapsed"}`}>
 
         <div className="sidebar-top">
-
           <div className="brand">
-
             <div className="brand-icon">
               <BrainCircuit size={24} />
               <span className="brand-icon-glow"></span>
@@ -319,7 +311,6 @@ function App() {
                 <p>INTELLIGENCE STUDIO</p>
               </div>
             )}
-
           </div>
 
           <button
@@ -333,7 +324,6 @@ function App() {
               <PanelLeftOpen size={19} />
             )}
           </button>
-
         </div>
 
         <button
@@ -349,7 +339,6 @@ function App() {
         {sidebarOpen && (
           <>
             <div className="sidebar-section">
-
               <p className="section-label">WORKSPACE</p>
 
               <button
@@ -372,56 +361,41 @@ function App() {
                 <History size={18} />
                 <span>Conversation history</span>
               </button>
-
             </div>
 
             <div className="sidebar-section recent-section">
-
-              <p className="section-label">
-                CURRENT SESSION
-              </p>
+              <p className="section-label">CURRENT SESSION</p>
 
               {messages.length === 0 ? (
                 <div className="empty-history">
-
                   <div className="empty-history-icon">
                     <MessageSquare size={21} />
                   </div>
 
                   <p>Your workspace is empty</p>
                   <span>Start a conversation to begin.</span>
-
                 </div>
               ) : (
                 <div className="conversation-preview">
-
                   <MessageSquare size={16} />
-
                   <span>
                     {messages
                       .find((item) => item.role === "user")
                       ?.text.slice(0, 30)}
                     ...
                   </span>
-
                 </div>
               )}
-
             </div>
           </>
         )}
 
         <div className="sidebar-bottom">
-
           <button
             className="sidebar-link"
             onClick={() => setDarkMode(!darkMode)}
           >
-            {darkMode ? (
-              <Sun size={18} />
-            ) : (
-              <Moon size={18} />
-            )}
+            {darkMode ? <Sun size={18} /> : <Moon size={18} />}
 
             {sidebarOpen && (
               <span>
@@ -436,7 +410,6 @@ function App() {
           </button>
 
           <div className="profile-card">
-
             <div className="avatar">
               {user?.name?.charAt(0).toUpperCase() || "U"}
             </div>
@@ -447,7 +420,6 @@ function App() {
                 <span>{user?.email || "Signed in"}</span>
               </div>
             )}
-
           </div>
 
           <button
@@ -461,21 +433,15 @@ function App() {
             <LogOut size={18} />
             {sidebarOpen && <span>Log out</span>}
           </button>
-
         </div>
-
       </aside>
 
       {/* MAIN CONTENT */}
-
       <main className="main-content">
 
         {/* TOPBAR */}
-
         <header className="topbar">
-
           <div className="topbar-left">
-
             <button
               className="icon-button mobile-menu"
               onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -484,21 +450,16 @@ function App() {
             </button>
 
             <div className="model-selector">
-
               <div className="model-selector-icon">
                 <Sparkles size={17} />
               </div>
 
               <span>SolveX Intelligence</span>
-
               <span className="model-status-dot"></span>
-
             </div>
-
           </div>
 
           <div className="topbar-right">
-
             <div className="online-indicator">
               <span></span>
               <p>Workspace active</p>
@@ -514,21 +475,14 @@ function App() {
             >
               <Plus size={19} />
             </button>
-
           </div>
-
         </header>
 
         {/* CHAT AREA */}
-
         <section className="chat-area">
-
           {messages.length === 0 ? (
-
             <div className="welcome-screen">
-
               <div className="orb-container">
-
                 <div className="orb-ring orb-ring-one"></div>
                 <div className="orb-ring orb-ring-two"></div>
                 <div className="orb-ring orb-ring-three"></div>
@@ -546,11 +500,9 @@ function App() {
                 <div className="orb-sparkle sparkle-two">
                   <Zap size={13} />
                 </div>
-
               </div>
 
               <div className="welcome-heading">
-
                 <div className="welcome-eyebrow">
                   <span className="eyebrow-line"></span>
                   <Sparkles size={13} />
@@ -569,7 +521,6 @@ function App() {
                   problems, write code, and discover new possibilities
                   with your intelligent assistant.
                 </p>
-
               </div>
 
               <div className="suggestion-heading">
@@ -578,7 +529,6 @@ function App() {
               </div>
 
               <div className="suggestion-grid">
-
                 {suggestions.map((item, index) => {
                   const Icon = item.icon;
 
@@ -589,7 +539,6 @@ function App() {
                       onClick={() => selectSuggestion(item)}
                     >
                       <div className="suggestion-card-top">
-
                         <div className="suggestion-icon">
                           <Icon size={21} />
                         </div>
@@ -598,32 +547,23 @@ function App() {
                           className="suggestion-arrow"
                           size={17}
                         />
-
                       </div>
 
                       <strong>{item.title}</strong>
-
                       <span>{item.description}</span>
-
                     </button>
                   );
                 })}
-
               </div>
 
               <div className="welcome-footer">
                 <span className="welcome-footer-dot"></span>
                 Ready whenever you are
               </div>
-
             </div>
-
           ) : (
-
             <div className="conversation">
-
               <div className="conversation-heading">
-
                 <div>
                   <span className="conversation-label">
                     SOLVEX WORKSPACE
@@ -639,18 +579,15 @@ function App() {
                   <Trash2 size={15} />
                   New chat
                 </button>
-
               </div>
 
               {messages.map((item) => (
-
                 <div
                   className={`message-row ${
                     item.role === "assistant" ? "assistant-row" : ""
                   }`}
                   key={item.id}
                 >
-
                   <div
                     className={`message-avatar ${
                       item.role === "assistant" ? "ai-avatar" : ""
@@ -664,13 +601,9 @@ function App() {
                   </div>
 
                   <div className="message-content">
-
                     <div className="message-author">
-
                       <strong>
-                        {item.role === "assistant"
-                          ? "SolveX AI"
-                          : "You"}
+                        {item.role === "assistant" ? "SolveX AI" : "You"}
                       </strong>
 
                       {item.role === "assistant" && (
@@ -679,11 +612,9 @@ function App() {
                           AI RESPONSE
                         </span>
                       )}
-
                     </div>
 
                     {item.role === "assistant" ? (
-
                       <div
                         className={`markdown-body ${
                           item.isError ? "error-message" : ""
@@ -693,19 +624,12 @@ function App() {
                           {item.text}
                         </ReactMarkdown>
                       </div>
-
                     ) : (
-
-                      <p className="user-message-text">
-                        {item.text}
-                      </p>
-
+                      <p className="user-message-text">{item.text}</p>
                     )}
 
                     {item.role === "assistant" && !item.isError && (
-
                       <div className="message-actions">
-
                         <button
                           className="message-action-button"
                           onClick={() =>
@@ -723,27 +647,19 @@ function App() {
                             {copiedId === item.id ? "Copied" : "Copy"}
                           </span>
                         </button>
-
                       </div>
-
                     )}
-
                   </div>
-
                 </div>
-
               ))}
 
               {isLoading && (
-
                 <div className="message-row assistant-row">
-
                   <div className="message-avatar ai-avatar">
                     <BrainCircuit size={19} />
                   </div>
 
                   <div className="message-content">
-
                     <div className="message-author">
                       <strong>SolveX AI</strong>
 
@@ -754,7 +670,6 @@ function App() {
                     </div>
 
                     <div className="typing-indicator">
-
                       <div className="typing-dots">
                         <span></span>
                         <span></span>
@@ -762,39 +677,26 @@ function App() {
                       </div>
 
                       <span>SolveX is thinking...</span>
-
                     </div>
-
                   </div>
-
                 </div>
-
               )}
 
               <div ref={bottomRef}></div>
-
             </div>
-
           )}
-
         </section>
 
         {/* MESSAGE COMPOSER */}
-
         <div className="composer-wrapper">
-
           <div className="mode-selector">
-
             <span className="mode-label">MODE</span>
 
             {["General", "Math", "Coding"].map((mode) => (
-
               <button
                 key={mode}
                 className={
-                  activeMode === mode
-                    ? "mode active-mode"
-                    : "mode"
+                  activeMode === mode ? "mode active-mode" : "mode"
                 }
                 onClick={() => setActiveMode(mode)}
                 disabled={isLoading}
@@ -803,23 +705,16 @@ function App() {
                 {mode === "Math" && <Calculator size={13} />}
                 {mode === "Coding" && <Code2 size={13} />}
                 {mode}
-
               </button>
-
             ))}
-
           </div>
 
           <div className="composer">
-
             {/* ATTACHMENT PREVIEW */}
-
             {attachments.length > 0 && (
               <div className="attachment-preview-list">
-
                 {attachments.map((item) => (
                   <div className="attachment-preview" key={item.id}>
-
                     {item.preview ? (
                       <img
                         src={item.preview}
@@ -838,10 +733,8 @@ function App() {
                     >
                       <X size={15} />
                     </button>
-
                   </div>
                 ))}
-
               </div>
             )}
 
@@ -856,13 +749,9 @@ function App() {
             />
 
             <div className="composer-bottom">
-
               <div className="composer-tools">
-
-                {/* PLUS ATTACHMENT MENU */}
-
+                {/* ATTACHMENT MENU */}
                 <div className="attachment-menu-container">
-
                   <button
                     type="button"
                     className="tool-button attachment-plus-button"
@@ -876,9 +765,7 @@ function App() {
                   </button>
 
                   {showAttachmentMenu && (
-
                     <div className="attachment-menu">
-
                       <button
                         type="button"
                         onClick={() => imageInputRef.current?.click()}
@@ -897,20 +784,18 @@ function App() {
 
                       <button
                         type="button"
-                        onClick={() => documentInputRef.current?.click()}
+                        onClick={() =>
+                          documentInputRef.current?.click()
+                        }
                       >
                         <FileText size={18} />
                         <span>Upload document</span>
                       </button>
-
                     </div>
-
                   )}
-
                 </div>
 
                 {/* HIDDEN FILE INPUTS */}
-
                 <input
                   ref={imageInputRef}
                   type="file"
@@ -939,7 +824,6 @@ function App() {
                 />
 
                 {/* VOICE CHAT */}
-
                 <button
                   className="tool-button"
                   title="Start voice chat"
@@ -955,7 +839,6 @@ function App() {
                   <Command size={12} />
                   ENTER TO SEND
                 </span>
-
               </div>
 
               <button
@@ -973,15 +856,11 @@ function App() {
                   <Send size={17} />
                 )}
               </button>
-
             </div>
-
           </div>
 
           {/* FOOTER */}
-
           <div className="composer-footer">
-
             <p>
               <Sparkles size={12} />
               SolveX AI may make mistakes. Verify important information.
@@ -990,21 +869,16 @@ function App() {
             <span className="creator-credit">
               Created by <strong>Ankan Pal</strong>
             </span>
-
           </div>
-
         </div>
-
       </main>
 
       {/* VOICE CHAT WINDOW */}
-
       {showVoiceChat && (
         <VoiceChat
           onClose={() => setShowVoiceChat(false)}
         />
       )}
-
     </div>
   );
 }
