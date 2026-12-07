@@ -22,7 +22,7 @@ import { useAuth } from "../context/AuthContext";
 import "./Login.css";
 
 // Live SolveX AI backend URL
-const API_URL = "https://solvex-ai-back.onrender.com/api/";
+const API_URL = "https://solvex-ai-back.onrender.com/api";
 
 function Login() {
   const navigate = useNavigate();
@@ -65,7 +65,13 @@ function Login() {
       const response = await axios.post(`${API_URL}/login`, {
         email: formData.email.trim(),
         password: formData.password,
-      });
+      },
+      {
+        headers: {
+            "Content-Type": "application/json"
+        }
+    }
+    );
 
       if (response.data.success) {
         login(response.data.user, response.data.token);
